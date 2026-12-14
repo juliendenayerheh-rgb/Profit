@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mission Éco-Détective — Formation Économique (P5)</title>
+  <!-- Tailwind CSS pour une mise en page fluide, colorée et réactive (TBI, tablette, ordinateur) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Police lisible et adaptée aux enfants de 10-12 ans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 50%, #fffbeb 100%);
+      min-height: 100vh;
+      color: #1e293b;
+      user-select: none;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.94); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .animate-pop {
+      animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .animate-float {
+      animation: float 3s ease-in-out infinite;
+    }
+
+    /* Boutons 3D ludiques */
+    .btn-game {
+      transition: all 0.15s ease;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.16);
+    }
+    .btn-game:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.16);
+    }
+    .btn-game:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Emplacements interactifs du schéma */
+    .drop-slot {
+      transition: all 0.2s ease;
+      border: 2.5px dashed #94a3b8;
+    }
+    .drop-slot.active-target {
+      border-color: #2563eb;
+      background-color: #dbeafe;
+      transform: scale(1.02);
+    }
+    .drop-slot.filled {
+      border-style: solid;
+      border-color: #3b82f6;
+      background-color: #eff6ff;
+    }
+
+    /* Jeton ou mot sélectionné */
+    .token-selected {
+      box-shadow: 0 0 0 4px #f59e0b;
+      transform: scale(1.05);
+    }
+
+    /* Tiroir latéral de révision (Carte mentale / Mémo) */
+    .drawer-panel {
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .drawer-closed {
+      transform: translateX(100%);
+    }
+    .drawer-open {
+      transform: translateX(0);
+    }
+
+    /* Barre de défilement */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="flex flex-col justify-between">
+
+  <!-- ==================== EN-TÊTE PERMANENT ==================== -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Logo & Titre -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center text-white shadow-md flex-shrink-0">
+          <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-black text-base sm:text-xl text-slate-800 leading-tight">Mission Éco-Détective</h1>
+          <p class="text-[11px] sm:text-xs font-bold text-emerald-700">Formation économique • 5e primaire (P5)</p>
+        </div>
+      </div>
+
+      <!-- Infos Joueur en cours -->
+      <div id="header-player-info" class="hidden flex items-center gap-2.5 sm:gap-4 bg-slate-100 px-3 py-1.5 rounded-2xl border border-slate-200">
+        <div class="flex items-center gap-1.5">
+          <span class="text-base">🕵️</span>
+          <span id="header-player-name" class="font-extrabold text-xs sm:text-sm text-slate-700 truncate max-w-[110px] sm:max-w-[160px]">Élève</span>
+        </div>
+        <div class="h-4 w-[1px] bg-slate-300"></div>
+        <div class="flex items-center gap-1">
+          <span class="text-amber-500 font-black text-xs sm:text-sm">⭐</span>
+          <span id="header-score" class="font-black text-sm sm:text-base text-blue-700">0</span>
+          <span class="text-xs font-bold text-slate-500">/ 25</span>
+        </div>
+      </div>
+
+      <!-- Boutons Outils : Carte Mentale / Mémo + Espace Enseignant -->
+      <div class="flex items-center gap-2">
+        <!-- Bouton permanent Carte Mentale / Mémo -->
+        <button onclick="openMemoDrawer()" class="btn-game flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 text-xs sm:text-sm font-black border border-amber-500">
+          <span class="text-base">🧠</span>
+          <span>Carte mentale / Mémo</span>
+        </button>
+
+        <!-- Bouton Espace Enseignant -->
+        <div class="relative group">
+          <button onclick="openTeacherModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-bold shadow transition">
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+            <span class="hidden sm:inline">Espace Enseignant</span>
+            <span class="sm:hidden">Prof</span>
+          </button>
+          <div class="hidden group-hover:block absolute right-0 mt-2 w-48 p-2 bg-slate-900 text-white text-xs rounded-xl shadow-lg z-50 text-center">
+            Résultats des élèves<br>
+            <span class="text-amber-300 font-bold">Code PIN : 1234</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barre de progression des 6 missions -->
+    <div id="progress-container" class="hidden bg-slate-50 border-t border-slate-200 px-4 py-2">
+      <div class="max-w-4xl mx-auto">
+        <div class="flex justify-between text-xs font-extrabold text-slate-600 mb-1">
+          <span id="mission-step-label">Mission 1 sur 6</span>
+          <span id="mission-percent-label">0 %</span>
+        </div>
+        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden p-0.5">
+          <div id="mission-progress-bar" class="h-full bg-gradient-to-r from-blue-500 via-emerald-500 to-amber-400 rounded-full transition-all duration-500" style="width: 5%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== ZONE DE CONTENU PRINCIPAL ==================== -->
+  <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- 1. ÉCRAN D'ACCUEIL & IDENTIFICATION -->
+    <section id="screen-welcome" class="animate-pop">
+      <div class="bg-white rounded-3xl shadow-xl border-2 border-blue-100 p-6 sm:p-10 text-center relative overflow-hidden">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 font-extrabold text-xs sm:text-sm mb-4">
+          <span>🇧🇪</span> Formation économique • 5e primaire (P5)
+        </div>
+
+        <h2 class="text-2xl sm:text-4xl font-black text-slate-800 mb-3">
+          Produire, gagner, aider... <span class="text-blue-600">Comment ça marche ?</span>
+        </h2>
+        <p class="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto mb-6 font-medium">
+          Bienvenue dans ton enquête économique ! Relève les <strong>6 missions (25 points)</strong> pour maîtriser le <strong>travail</strong>, le <strong>capital</strong>, le <strong>profit</strong> et les <strong>services publics</strong> de l'État.
+        </p>
+
+        <!-- Encart d'aide révision avant de démarrer -->
+        <div class="max-w-xl mx-auto mb-7 p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-200 flex flex-wrap items-center justify-between gap-3 text-left">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">🧠</span>
+            <div>
+              <div class="font-black text-amber-950 text-sm">Besoin d'un coup de pouce ?</div>
+              <div class="text-xs font-bold text-amber-800">Tu peux ouvrir la <strong>Carte mentale / Mémo</strong> à tout moment !</div>
+            </div>
+          </div>
+          <button type="button" onclick="openMemoDrawer()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-black text-xs shadow-sm transition">
+            Réviser maintenant ➔
+          </button>
+        </div>
+
+        <!-- Formulaire d'identification obligatoire -->
+        <form id="start-form" onsubmit="startGame(event)" class="max-w-md mx-auto bg-slate-50 p-6 rounded-2xl border-2 border-slate-200 shadow-inner">
+          <div class="mb-4 text-left">
+            <label for="student-name" class="block text-sm font-extrabold text-slate-700 mb-1.5">
+              Ton prénom et ton nom <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="student-name" required placeholder="Ex. : Lucas Janssens" autocomplete="off"
+              class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-blue-500 focus:outline-none text-base font-bold text-slate-800 bg-white">
+          </div>
+
+          <div class="mb-5 text-left">
+            <label for="student-class" class="block text-sm font-extrabold text-slate-700 mb-1.5">
+              Ta classe
+            </label>
+            <select id="student-class" class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-blue-500 focus:outline-none text-base font-bold text-slate-800 bg-white">
+              <option value="P5A">5e primaire A (P5A)</option>
+              <option value="P5B">5e primaire B (P5B)</option>
+              <option value="P5C">5e primaire C (P5C)</option>
+              <option value="P5">5e primaire (P5)</option>
+              <option value="P6">6e primaire (P6)</option>
+            </select>
+          </div>
+
+          <div id="welcome-error" class="hidden mb-3 text-sm font-bold text-rose-600 bg-rose-50 p-2 rounded-lg border border-rose-200">
+            Merci d'écrire ton prénom et ton nom avant de commencer !
+          </div>
+
+          <button type="submit" class="btn-game w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-blue-600 to-emerald-600 hover:from-blue-700 hover:to-emerald-700 text-white font-black text-lg flex items-center justify-center gap-2">
+            <span>Commencer les 6 missions</span>
+            <span class="text-xl">🚀</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 2. CONTENEUR DYNAMIQUE DES MISSIONS -->
+    <section id="screen-mission" class="hidden">
+      <div id="mission-card" class="bg-white rounded-3xl shadow-xl border-2 border-slate-200 p-5 sm:p-8 animate-pop">
+        <!-- En-tête de la mission -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b-2 border-slate-100">
+          <div>
+            <span id="mission-badge" class="inline-block px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-blue-100 text-blue-800 mb-1">
+              Mission 1 / 6
+            </span>
+            <h2 id="mission-title" class="text-xl sm:text-2xl font-black text-slate-800">Titre de la mission</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-extrabold text-sm">
+              Barème : <span id="mission-max-points" class="text-amber-600 font-black">4 pts</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Consigne claire -->
+        <div id="mission-instruction" class="bg-blue-50/80 border-l-4 border-blue-500 p-4 rounded-r-2xl mb-6 text-slate-700 font-bold text-sm sm:text-base">
+          Consigne de l'exercice...
+        </div>
+
+        <!-- Zone interactive spécifique à la mission -->
+        <div id="mission-body" class="space-y-6"></div>
+
+        <!-- Zone de feedback pédagogique après validation -->
+        <div id="mission-feedback" class="hidden mt-6 p-5 rounded-2xl border-2 animate-pop"></div>
+
+        <!-- Boutons d'action en bas de mission -->
+        <div class="mt-8 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-reset-mission" onclick="resetCurrentMission()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+              ↺ Effacer mes choix
+            </button>
+            <button type="button" onclick="openMemoDrawer()" class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-sm transition flex items-center gap-1.5">
+              <span>🧠</span>
+              <span>Ouvrir le Mémo</span>
+            </button>
+          </div>
+
+          <div class="flex gap-3 ml-auto">
+            <button id="btn-validate-mission" onclick="validateCurrentMission()" class="btn-game px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base flex items-center gap-2">
+              <span>Valider mes réponses</span>
+              <span>✓</span>
+            </button>
+            <button id="btn-next-mission" onclick="nextMission()" class="hidden btn-game px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black text-base flex items-center gap-2">
+              <span id="btn-next-label">Mission suivante</span>
+              <span>➔</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ÉCRAN DE FIN & CERTIFICAT PERSONNALISÉ -->
+    <section id="screen-results" class="hidden animate-pop">
+      <div class="bg-white rounded-3xl shadow-2xl border-4 border-amber-300 p-6 sm:p-10 text-center relative overflow-hidden">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-800 font-black text-sm mb-4">
+          <span>🎉</span> Enquête économique terminée !
+        </div>
+
+        <h2 class="text-2xl sm:text-4xl font-black text-slate-800 mb-2">
+          Bravo <span id="result-student-name" class="text-blue-600">Élève</span> !
+        </h2>
+        <p class="text-slate-500 font-bold text-sm mb-6">
+          Classe : <span id="result-student-class">P5A</span> • Temps réalisé : <span id="result-time">0 min</span>
+        </p>
+
+        <!-- Carte Score & Badge -->
+        <div class="max-w-lg mx-auto bg-gradient-to-br from-blue-50 via-white to-amber-50 rounded-3xl border-2 border-amber-200 p-6 mb-8 shadow-md">
+          <div id="result-badge-icon" class="text-6xl mb-2 animate-float">🏆</div>
+          <div id="result-badge-title" class="text-xl sm:text-2xl font-black text-amber-700 mb-1">Expert de l'Économie</div>
+          <p id="result-badge-desc" class="text-sm text-slate-600 font-semibold mb-4">Tu maîtrises parfaitement la différence entre travail, capital et services publics !</p>
+
+          <div class="inline-flex items-baseline gap-2 bg-white px-6 py-3 rounded-2xl border-2 border-blue-200 shadow-sm">
+            <span class="text-sm font-extrabold text-slate-500 uppercase">Score final :</span>
+            <span id="result-score" class="text-4xl font-black text-blue-600">25</span>
+            <span class="text-xl font-black text-slate-400">/ 25</span>
+            <span id="result-percent" class="ml-2 px-2.5 py-0.5 rounded-lg bg-blue-100 text-blue-800 font-black text-sm">100%</span>
+          </div>
+        </div>
+
+        <!-- Détail par mission -->
+        <div class="max-w-2xl mx-auto text-left mb-8">
+          <h3 class="font-black text-slate-700 text-base mb-3 flex items-center gap-2">
+            <span>📊</span> Bilan de tes 6 missions :
+          </h3>
+          <div id="result-breakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Boutons finaux -->
+        <div class="flex flex-wrap items-center justify-center gap-4">
+          <button onclick="restartForNewStudent()" class="btn-game px-7 py-4 rounded-2xl bg-gradient-to-r from-blue-600 to-emerald-600 hover:from-blue-700 hover:to-emerald-700 text-white font-black text-lg flex items-center gap-2">
+            <span>👤</span>
+            <span>Nouvel élève (Passer l'appareil)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== PIED DE PAGE ==================== -->
+  <footer class="text-center py-4 text-xs font-bold text-slate-400">
+    Outil pédagogique interactif • Éveil économique P5 (Belgique francophone) • Sauvegarde locale automatique
+  </footer>
+
+  <!-- ==================== TIROIR LATÉRAL DE RÉVISION (CARTE MENTALE & MÉMO) ==================== -->
+  <div id="memo-backdrop" onclick="closeMemoDrawer()" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 transition-opacity"></div>
+
+  <aside id="memo-drawer" class="drawer-panel drawer-closed fixed top-0 right-0 h-full w-full max-w-2xl bg-white shadow-2xl z-50 flex flex-col border-l-4 border-amber-400">
+    <!-- En-tête du tiroir -->
+    <div class="bg-gradient-to-r from-amber-400 to-amber-300 px-5 py-4 flex items-center justify-between border-b border-amber-500">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl">🧠</span>
+        <div>
+          <h3 class="font-black text-lg text-amber-950 leading-tight">Mon Outil de Révision</h3>
+          <p class="text-xs font-bold text-amber-900">Consulte la carte mentale ou le mémo à tout moment !</p>
+        </div>
+      </div>
+      <button onclick="closeMemoDrawer()" class="px-3.5 py-2 rounded-xl bg-amber-950 text-white hover:bg-amber-900 font-black text-xs sm:text-sm shadow">
+        Fermer ✕
+      </button>
+    </div>
+
+    <!-- Navigation par onglets -->
+    <div class="bg-amber-50 px-5 pt-3 border-b border-amber-200 flex gap-2">
+      <button id="tab-btn-mindmap" onclick="switchMemoTab('mindmap')"
+        class="px-4 py-2.5 rounded-t-xl font-black text-sm bg-white text-blue-700 border-t-2 border-x-2 border-amber-200 -mb-[1px] flex items-center gap-1.5">
+        <span>🗺️</span>
+        <span>Carte mentale visuelle</span>
+      </button>
+      <button id="tab-btn-memo" onclick="switchMemoTab('memo')"
+        class="px-4 py-2.5 rounded-t-xl font-extrabold text-sm bg-amber-100/70 text-amber-900 hover:bg-amber-100 flex items-center gap-1.5">
+        <span>📝</span>
+        <span>Fiche Mémo & Astuces</span>
+      </button>
+    </div>
+
+    <!-- Contenu défilable du tiroir -->
+    <div class="p-5 overflow-y-auto flex-grow bg-slate-50/60">
+
+      <!-- ONGLET 1 : CARTE MENTALE VISUELLE (SVG INTERACTIF) -->
+      <div id="memo-tab-mindmap" class="space-y-4">
+        <div class="bg-white p-3 sm:p-4 rounded-2xl border-2 border-slate-200 shadow-sm">
+          <p class="text-xs font-extrabold text-slate-500 text-center mb-2">
+            Observe comment les 4 notions sont reliées pour faire tourner l'économie :
+          </p>
+          <!-- Schéma SVG Carte Mentale -->
+          <svg viewBox="0 0 760 520" class="w-full h-auto select-none">
+            <!-- Définition des flèches et ombres -->
+            <defs>
+              <filter id="cardShadow" x="-5%" y="-5%" width="110%" height="110%">
+                <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+              </filter>
+            </defs>
+
+            <!-- Lignes de connexion courbes depuis le centre (380, 260) -->
+            <!-- Branche 1 : Haut Gauche (Travail) -->
+            <path d="M 310 230 C 240 190, 210 130, 175 110" fill="none" stroke="#3b82f6" stroke-width="5" stroke-linecap="round"/>
+            <!-- Branche 2 : Haut Droite (Capital) -->
+            <path d="M 450 230 C 520 190, 550 130, 585 110" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+            <!-- Branche 3 : Bas Gauche (Entreprise privée) -->
+            <path d="M 310 290 C 240 330, 210 390, 175 415" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+            <!-- Branche 4 : Bas Droite (État & Services publics) -->
+            <path d="M 450 290 C 520 330, 550 390, 585 415" fill="none" stroke="#6366f1" stroke-width="5" stroke-linecap="round"/>
+
+            <!-- BULLE CENTRALE -->
+            <g filter="url(#cardShadow)">
+              <rect x="265" y="212" width="230" height="96" rx="24" fill="#1e293b" stroke="#38bdf8" stroke-width="4"/>
+              <text x="380" y="246" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="900">FORMATION ÉCONOMIQUE</text>
+              <text x="380" y="270" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="900">PRODUIRE UN BIEN</text>
+              <text x="380" y="291" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="900">OU UN SERVICE</text>
+            </g>
+
+            <!-- BRANCHE 1 : TRAVAIL (Haut Gauche) -->
+            <g filter="url(#cardShadow)">
+              <rect x="16" y="16" width="320" height="158" rx="20" fill="#eff6ff" stroke="#3b82f6" stroke-width="3"/>
+              <rect x="16" y="16" width="320" height="36" rx="16" fill="#3b82f6"/>
+              <text x="176" y="39" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900">1. 👷 LE TRAVAIL (Les personnes)</text>
+              <text x="32" y="74" fill="#1e3a8a" font-size="13" font-weight="800">• Efforts physiques ou intellectuels</text>
+              <text x="32" y="96" fill="#1e3a8a" font-size="13" font-weight="800">• Savoir-faire et connaissances</text>
+              <text x="32" y="122" fill="#2563eb" font-size="12" font-weight="700">Exemples : boulanger, médecin, ouvrier,</text>
+              <text x="32" y="140" fill="#2563eb" font-size="12" font-weight="700">instituteur, pompier, chauffeur de taxi...</text>
+            </g>
+
+            <!-- BRANCHE 2 : CAPITAL (Haut Droite) -->
+            <g filter="url(#cardShadow)">
+              <rect x="424" y="16" width="320" height="158" rx="20" fill="#fffbeb" stroke="#f59e0b" stroke-width="3"/>
+              <rect x="424" y="16" width="320" height="36" rx="16" fill="#f59e0b"/>
+              <text x="584" y="39" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900">2. ⚙️ LE CAPITAL (Matériel & argent)</text>
+              <text x="440" y="74" fill="#78350f" font-size="13" font-weight="800">• Machines, outils et véhicules</text>
+              <text x="440" y="96" fill="#78350f" font-size="13" font-weight="800">• Bâtiments, terrains et argent investi</text>
+              <text x="440" y="122" fill="#b45309" font-size="12" font-weight="700">Exemples : four, tracteur, ordinateur,</text>
+              <text x="440" y="140" fill="#b45309" font-size="12" font-weight="700">usine, camion de livraison, argent...</text>
+            </g>
+
+            <!-- BRANCHE 3 : ENTREPRISE PRIVÉE (Bas Gauche) -->
+            <g filter="url(#cardShadow)">
+              <rect x="16" y="336" width="320" height="168" rx="20" fill="#ecfdf5" stroke="#10b981" stroke-width="3"/>
+              <rect x="16" y="336" width="320" height="36" rx="16" fill="#10b981"/>
+              <text x="176" y="359" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900">3. 💰 ENTREPRISE PRIVÉE (Profit)</text>
+              <text x="32" y="394" fill="#064e3b" font-size="13" font-weight="800">• Appartient à un patron ou une société</text>
+              <text x="32" y="416" fill="#064e3b" font-size="13" font-weight="800">• But : gagner de l'argent = PROFIT</text>
+              <text x="32" y="438" fill="#064e3b" font-size="12" font-weight="700">(Ventes &gt; Dépenses pour salaires/matériel)</text>
+              <text x="32" y="466" fill="#047857" font-size="12" font-weight="800">Ex. : boulangerie, supermarché, taxi,</text>
+              <text x="32" y="484" fill="#047857" font-size="12" font-weight="800">friterie, magasin de jouets, pizzeria...</text>
+            </g>
+
+            <!-- BRANCHE 4 : ÉTAT & SERVICES PUBLICS (Bas Droite) -->
+            <g filter="url(#cardShadow)">
+              <rect x="424" y="336" width="320" height="168" rx="20" fill="#eef2ff" stroke="#6366f1" stroke-width="3"/>
+              <rect x="424" y="336" width="320" height="36" rx="16" fill="#6366f1"/>
+              <text x="584" y="359" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900">4. 🏛️ ÉTAT &amp; SERVICES PUBLICS</text>
+              <text x="440" y="394" fill="#312e81" font-size="13" font-weight="800">• Organisé et financé par l'État</text>
+              <text x="440" y="416" fill="#312e81" font-size="13" font-weight="800">• SANS PROFIT : pour tous les citoyens</text>
+              <text x="440" y="438" fill="#312e81" font-size="12" font-weight="700">(Missions : éduquer, soigner, protéger)</text>
+              <text x="440" y="466" fill="#4338ca" font-size="12" font-weight="800">Ex. : école, hôpital, police, pompiers,</text>
+              <text x="440" y="484" fill="#4338ca" font-size="12" font-weight="800">poste, bus TEC/STIB/De Lijn, train SNCB...</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Résumé visuel puzzle -->
+        <div class="bg-blue-600 text-white p-4 rounded-2xl shadow-md text-center">
+          <div class="text-xs uppercase font-black tracking-wider text-blue-200 mb-1">La formule magique à retenir</div>
+          <div class="text-base sm:text-lg font-black">
+            👷 TRAVAIL + ⚙️ CAPITAL = 📦 PRODUCTION (Bien ou Service)
+          </div>
+        </div>
+      </div>
+
+      <!-- ONGLET 2 : FICHE MÉMO & ASTUCES -->
+      <div id="memo-tab-memo" class="hidden space-y-4">
+        <!-- Astuce anti-confusion -->
+        <div class="bg-amber-100 border-2 border-amber-400 p-4 rounded-2xl">
+          <h4 class="font-black text-amber-950 text-base mb-1 flex items-center gap-2">
+            <span>💡</span> L'astuce du détective : Travail ou Capital ?
+          </h4>
+          <p class="text-sm font-bold text-amber-900 leading-relaxed">
+            Pose-toi toujours cette question : <strong>« Est-ce que ça respire ? »</strong><br>
+            • <strong>OUI</strong> (c'est une personne qui réfléchit ou fait un effort) ➔ c'est du <span class="underline">TRAVAIL</span>.<br>
+            • <strong>NON</strong> (c'est un objet, une machine, un véhicule, un bâtiment ou de l'argent) ➔ c'est du <span class="underline">CAPITAL</span>.
+          </p>
+        </div>
+
+        <!-- Définitions clés -->
+        <div class="grid grid-cols-1 gap-3">
+          <div class="bg-white p-4 rounded-2xl border-2 border-blue-200">
+            <div class="font-black text-blue-800 text-base mb-1">👷 Le Travail</div>
+            <p class="text-sm text-slate-700 font-semibold">
+              Ce sont les <strong>personnes</strong> qui utilisent leur force physique ou leurs connaissances pour fabriquer un objet ou rendre un service (ex. : le boulanger qui pétrit la pâte).
+            </p>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border-2 border-amber-200">
+            <div class="font-black text-amber-800 text-base mb-1">⚙️ Le Capital</div>
+            <p class="text-sm text-slate-700 font-semibold">
+              Ce sont tous les <strong>outils, machines, véhicules, bâtiments et l'argent</strong> nécessaires pour produire (ex. : le four, le camion de livraison, l'argent pour acheter la farine).
+            </p>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border-2 border-emerald-200">
+            <div class="font-black text-emerald-800 text-base mb-1">💰 Le Profit (Entreprise privée)</div>
+            <p class="text-sm text-slate-700 font-semibold">
+              Une entreprise privée (magasin, coiffeur, friterie, taxi...) vend ses produits plus cher que ce qu'elle dépense pour les fabriquer (matériel + salaires). L'argent qui reste en plus s'appelle le <strong>profit</strong>.
+            </p>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border-2 border-indigo-200">
+            <div class="font-black text-indigo-800 text-base mb-1">🏛️ L'État et les Services publics</div>
+            <p class="text-sm text-slate-700 font-semibold mb-2">
+              L'<strong>État</strong> organise et finance des services pour le bien de <strong>tous les citoyens</strong>, <strong>sans chercher à faire de profit</strong>.
+            </p>
+            <div class="bg-indigo-50 p-3 rounded-xl text-xs font-bold text-indigo-950 space-y-1">
+              <div>• <strong>Éducation & Culture :</strong> école communale, bibliothèque, musée.</div>
+              <div>• <strong>Sécurité & Protection :</strong> police, pompiers.</div>
+              <div>• <strong>Soins :</strong> hôpital public.</div>
+              <div>• <strong>Vie quotidienne & Transports :</strong> poste (bpost), service des déchets, bus/trams (TEC, STIB, De Lijn), trains (SNCB).</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Pied du tiroir -->
+    <div class="bg-white px-5 py-3 border-t border-slate-200 text-right">
+      <button onclick="closeMemoDrawer()" class="btn-game px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-sm">
+        J'ai compris, retour au jeu ! 👍
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== MODALE ESPACE ENSEIGNANT ==================== -->
+  <div id="teacher-modal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-pop">
+      <!-- Header Modale -->
+      <div class="bg-slate-800 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">👩‍🏫</span>
+          <h3 class="font-black text-lg">Tableau de bord Enseignant — Résultats des élèves</h3>
+        </div>
+        <button onclick="closeTeacherModal()" class="w-8 h-8 rounded-full bg-slate-700 hover:bg-slate-600 flex items-center justify-center font-bold text-white">✕</button>
+      </div>
+
+      <!-- Écran PIN -->
+      <div id="teacher-pin-screen" class="p-8 text-center">
+        <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4">🔐</div>
+        <h4 class="font-black text-xl text-slate-800 mb-2">Accès réservé à l'enseignant(e)</h4>
+        <p class="text-sm text-slate-500 font-semibold mb-5">Entrez le code PIN pour consulter les résultats enregistrés sur cet appareil.<br><span class="text-xs text-slate-400">(Code par défaut : 1234)</span></p>
+        <div class="max-w-xs mx-auto flex gap-2">
+          <input type="password" id="teacher-pin-input" maxlength="6" placeholder="Code PIN" onkeydown="if(event.key==='Enter') verifyTeacherPin()"
+            class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 text-center font-black text-xl tracking-widest focus:border-blue-500 focus:outline-none">
+          <button onclick="verifyTeacherPin()" class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black">OK</button>
+        </div>
+        <p id="teacher-pin-error" class="hidden text-rose-600 font-bold text-sm mt-3">Code PIN incorrect.</p>
+      </div>
+
+      <!-- Écran Tableau de bord -->
+      <div id="teacher-dashboard-screen" class="hidden flex-col flex-grow overflow-hidden">
+        <!-- Statistiques globales -->
+        <div class="bg-slate-50 p-4 border-b border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white p-3 rounded-xl border border-slate-200">
+            <div class="text-xs font-bold text-slate-400">Élèves ayant joué</div>
+            <div id="stat-total-students" class="text-2xl font-black text-slate-800">0</div>
+          </div>
+          <div class="bg-white p-3 rounded-xl border border-slate-200">
+            <div class="text-xs font-bold text-slate-400">Moyenne de classe</div>
+            <div id="stat-avg-score" class="text-2xl font-black text-blue-600">- / 25</div>
+          </div>
+          <div class="bg-white p-3 rounded-xl border border-slate-200">
+            <div class="text-xs font-bold text-slate-400">Taux de réussite</div>
+            <div id="stat-avg-percent" class="text-2xl font-black text-emerald-600">- %</div>
+          </div>
+          <div class="bg-white p-3 rounded-xl border border-slate-200">
+            <div class="text-xs font-bold text-slate-400">Meilleur score</div>
+            <div id="stat-best-score" class="text-2xl font-black text-amber-500">- / 25</div>
+          </div>
+        </div>
+
+        <!-- Actions Export & Reset -->
+        <div class="px-6 py-3 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-500">Barème : M1 (/4) • M2 (/8) • M3 (/4) • M4 (/4) • M5 (/3) • M6 (/2) = Total / 25</span>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportResultsCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center gap-1.5">
+              <span>📥 Exporter en CSV (Excel)</span>
+            </button>
+            <button onclick="askClearResults()" class="px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-black">
+              🗑️ Réinitialiser les scores
+            </button>
+          </div>
+        </div>
+
+        <!-- Confirmation personnalisée -->
+        <div id="clear-confirm-box" class="hidden bg-rose-50 border-b border-rose-200 px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-rose-800">⚠️ Voulez-vous vraiment supprimer tous les résultats enregistrés ?</span>
+          <div class="flex gap-2">
+            <button onclick="confirmClearResults()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-black">Oui, tout effacer</button>
+            <button onclick="cancelClearResults()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold">Annuler</button>
+          </div>
+        </div>
+
+        <!-- Tableau des résultats -->
+        <div class="p-4 sm:p-6 overflow-y-auto flex-grow">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b-2 border-slate-200 text-xs font-black text-slate-500 uppercase">
+                  <th class="py-2.5 px-3">Élève</th>
+                  <th class="py-2.5 px-2">Classe</th>
+                  <th class="py-2.5 px-2">Date / Temps</th>
+                  <th class="py-2.5 px-2 text-center">M1<br><span class="text-[10px] font-normal">/4</span></th>
+                  <th class="py-2.5 px-2 text-center">M2<br><span class="text-[10px] font-normal">/8</span></th>
+                  <th class="py-2.5 px-2 text-center">M3<br><span class="text-[10px] font-normal">/4</span></th>
+                  <th class="py-2.5 px-2 text-center">M4<br><span class="text-[10px] font-normal">/4</span></th>
+                  <th class="py-2.5 px-2 text-center">M5<br><span class="text-[10px] font-normal">/3</span></th>
+                  <th class="py-2.5 px-2 text-center">M6<br><span class="text-[10px] font-normal">/2</span></th>
+                  <th class="py-2.5 px-3 text-right">Total / 25</th>
+                </tr>
+              </thead>
+              <tbody id="teacher-results-tbody" class="divide-y divide-slate-100 text-sm font-bold text-slate-700"></tbody>
+            </table>
+          </div>
+          <div id="teacher-empty-state" class="hidden text-center py-10 text-slate-400 font-bold">
+            Aucun élève n'a encore terminé la partie sur cet appareil.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LOGIQUE JAVASCRIPT DU JEU ==================== -->
+  <script>
+    /* =========================================================================
+       1. ÉTAT GLOBAL & BARÈME SUR 25 POINTS [4, 8, 4, 4, 3, 2]
+       ========================================================================= */
+    const STORAGE_KEY = 'eco_detective_p5_results_v2';
+    const TEACHER_PIN = '1234';
+
+    let gameState = {
+      studentName: '',
+      studentClass: 'P5A',
+      startTime: null,
+      currentMissionIndex: 0,
+      missionValidated: false,
+      scores: [0, 0, 0, 0, 0, 0],
+      missionMax: [4, 8, 4, 4, 3, 2],
+      missionNames: [
+        "1. Schéma de la production",
+        "2. Tri rapide : Travail ou Capital ?",
+        "3. Enquêteurs de la production",
+        "4. Chasse aux services publics belges",
+        "5. Qui peut m'aider ?",
+        "6. Synthèse à trous"
+      ]
+    };
+
+    // États par mission
+    let m1State = { selectedToken: null, slots: { slot1: null, slot2: null, slot3: null, slot4: null, slot5: null } };
+    let m2State = { answers: {} };
+    let m3State = { answers: {} };
+    let m4State = { checked: new Set() };
+    let m5State = { answers: {} };
+    let m6State = { selectedWord: null, blanks: { b1: null, b2: null, b3: null, b4: null } };
+
+    /* =========================================================================
+       2. SYSTÈME DE RÉVISION (CARTE MENTALE & MÉMO)
+       ========================================================================= */
+    function openMemoDrawer() {
+      document.getElementById('memo-backdrop').classList.remove('hidden');
+      const drawer = document.getElementById('memo-drawer');
+      drawer.classList.remove('drawer-closed');
+      drawer.classList.add('drawer-open');
+    }
+
+    function closeMemoDrawer() {
+      document.getElementById('memo-backdrop').classList.add('hidden');
+      const drawer = document.getElementById('memo-drawer');
+      drawer.classList.remove('drawer-open');
+      drawer.classList.add('drawer-closed');
+    }
+
+    function switchMemoTab(tab) {
+      const mindmapPanel = document.getElementById('memo-tab-mindmap');
+      const memoPanel = document.getElementById('memo-tab-memo');
+      const btnMindmap = document.getElementById('tab-btn-mindmap');
+      const btnMemo = document.getElementById('tab-btn-memo');
+
+      if (tab === 'mindmap') {
+        mindmapPanel.classList.remove('hidden');
+        memoPanel.classList.add('hidden');
+        btnMindmap.className = "px-4 py-2.5 rounded-t-xl font-black text-sm bg-white text-blue-700 border-t-2 border-x-2 border-amber-200 -mb-[1px] flex items-center gap-1.5";
+        btnMemo.className = "px-4 py-2.5 rounded-t-xl font-extrabold text-sm bg-amber-100/70 text-amber-900 hover:bg-amber-100 flex items-center gap-1.5";
+      } else {
+        mindmapPanel.classList.add('hidden');
+        memoPanel.classList.remove('hidden');
+        btnMemo.className = "px-4 py-2.5 rounded-t-xl font-black text-sm bg-white text-blue-700 border-t-2 border-x-2 border-amber-200 -mb-[1px] flex items-center gap-1.5";
+        btnMindmap.className = "px-4 py-2.5 rounded-t-xl font-extrabold text-sm bg-amber-100/70 text-amber-900 hover:bg-amber-100 flex items-center gap-1.5";
+      }
+    }
+
+    /* =========================================================================
+       3. DÉMARRAGE & NAVIGATION ENTRE LES MISSIONS
+       ========================================================================= */
+    function startGame(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('student-name').value.trim();
+      const classInput = document.getElementById('student-class').value;
+      const errorBox = document.getElementById('welcome-error');
+
+      if (!nameInput) {
+        errorBox.classList.remove('hidden');
+        return;
+      }
+      errorBox.classList.add('hidden');
+
+      gameState.studentName = nameInput;
+      gameState.studentClass = classInput;
+      gameState.startTime = Date.now();
+      gameState.currentMissionIndex = 0;
+      gameState.scores = [0, 0, 0, 0, 0, 0];
+
+      document.getElementById('header-player-name').textContent = `${nameInput} (${classInput})`;
+      document.getElementById('header-score').textContent = '0';
+      document.getElementById('header-player-info').classList.remove('hidden');
+      document.getElementById('progress-container').classList.remove('hidden');
+
+      document.getElementById('screen-welcome').classList.add('hidden');
+      document.getElementById('screen-results').classList.add('hidden');
+      document.getElementById('screen-mission').classList.remove('hidden');
+
+      loadMission(0);
+    }
+
+    function updateProgressUI() {
+      const idx = gameState.currentMissionIndex;
+      const total = 6;
+      const percent = Math.round((idx / total) * 100);
+      document.getElementById('mission-step-label').textContent = `Mission ${idx + 1} sur ${total}`;
+      document.getElementById('mission-percent-label').textContent = `${percent} %`;
+      document.getElementById('mission-progress-bar').style.width = `${Math.max(8, percent)}%`;
+
+      const currentTotalScore = gameState.scores.reduce((a, b) => a + b, 0);
+      document.getElementById('header-score').textContent = currentTotalScore;
+    }
+
+    function loadMission(index) {
+      gameState.currentMissionIndex = index;
+      gameState.missionValidated = false;
+      updateProgressUI();
+
+      const card = document.getElementById('mission-card');
+      card.classList.remove('animate-pop');
+      void card.offsetWidth;
+      card.classList.add('animate-pop');
+
+      document.getElementById('mission-badge').textContent = `Mission ${index + 1} / 6`;
+      document.getElementById('mission-title').textContent = gameState.missionNames[index].replace(/^\d+\.\s*/, '');
+      document.getElementById('mission-max-points').textContent = `${gameState.missionMax[index]} pts`;
+
+      const feedback = document.getElementById('mission-feedback');
+      feedback.classList.add('hidden');
+      feedback.innerHTML = '';
+
+      document.getElementById('btn-validate-mission').classList.remove('hidden');
+      document.getElementById('btn-validate-mission').disabled = false;
+      document.getElementById('btn-reset-mission').classList.remove('hidden');
+      document.getElementById('btn-next-mission').classList.add('hidden');
+      document.getElementById('btn-next-label').textContent = (index === 5) ? 'Voir mon diplôme ! 🏆' : 'Mission suivante';
+
+      if (index === 0) renderMission1();
+      else if (index === 1) renderMission2();
+      else if (index === 2) renderMission3();
+      else if (index === 3) renderMission4();
+      else if (index === 4) renderMission5();
+      else if (index === 5) renderMission6();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetCurrentMission() {
+      if (gameState.missionValidated) return;
+      loadMission(gameState.currentMissionIndex);
+    }
+
+    function nextMission() {
+      if (gameState.currentMissionIndex < 5) {
+        loadMission(gameState.currentMissionIndex + 1);
+      } else {
+        finishGame();
+      }
+    }
+
+    /* =========================================================================
+       MISSION 1 (4 pts) : SCHÉMA PUZZLE DE LA PRODUCTION À COMPLÉTER
+       ========================================================================= */
+    const m1Tokens = [
+      { id: 'travail', label: '👷 Travail (Les personnes)', correctSlot: 'slot1' },
+      { id: 'capital', label: '⚙️ Capital (Machines, outils, argent)', correctSlot: 'slot2' },
+      { id: 'production', label: '📦 Production de biens / services', correctSlot: 'slot3' },
+      { id: 'entreprise', label: '💰 Entreprise privée (Avec profit)', correctSlot: 'slot4' },
+      { id: 'etat', label: '🏛️ Service public / État (Sans profit)', correctSlot: 'slot5' }
+    ];
+
+    function renderMission1() {
+      m1State = { selectedToken: null, slots: { slot1: null, slot2: null, slot3: null, slot4: null, slot5: null } };
+      document.getElementById('mission-instruction').innerHTML =
+        `Clique sur une pièce de puzzle colorée ci-dessous, puis clique sur la case vide correspondante dans le schéma pour reconstituer le fonctionnement de la production !`;
+
+      const shuffled = [...m1Tokens].sort(() => Math.random() - 0.5);
+
+      document.getElementById('mission-body').innerHTML = `
+        <!-- Banque de pièces -->
+        <div class="bg-slate-100 p-4 rounded-2xl border border-slate-200">
+          <div class="text-xs font-extrabold text-slate-500 uppercase mb-2.5">1. Sélectionne une pièce :</div>
+          <div class="flex flex-wrap gap-2.5">
+            ${shuffled.map(t => `
+              <button type="button" id="m1-tok-${t.id}" onclick="selectM1Token('${t.id}')"
+                class="px-3.5 py-2.5 rounded-xl bg-white border-2 border-blue-300 hover:border-blue-500 text-slate-800 font-extrabold text-sm shadow-sm transition">
+                🧩 ${t.label}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Schéma puzzle interactif -->
+        <div class="bg-gradient-to-b from-blue-50/70 to-emerald-50/70 p-5 rounded-3xl border-2 border-slate-200 space-y-5">
+          <div class="text-xs font-extrabold text-slate-500 uppercase text-center">2. Place chaque pièce au bon endroit :</div>
+
+          <div class="flex flex-col md:flex-row items-center justify-center gap-3">
+            <div onclick="placeM1Token('slot1')" id="m1-slot1" class="drop-slot w-full md:w-60 min-h-[66px] rounded-2xl bg-white p-3 flex flex-col items-center justify-center text-center cursor-pointer">
+              <span class="text-xs font-bold text-slate-400">Facteur 1 (Efforts humains)</span>
+              <span class="slot-text text-sm font-extrabold text-blue-600 mt-0.5">+ Cliquer pour placer</span>
+            </div>
+
+            <div class="text-2xl font-black text-slate-400">+</div>
+
+            <div onclick="placeM1Token('slot2')" id="m1-slot2" class="drop-slot w-full md:w-64 min-h-[66px] rounded-2xl bg-white p-3 flex flex-col items-center justify-center text-center cursor-pointer">
+              <span class="text-xs font-bold text-slate-400">Facteur 2 (Matériel & bâtiment)</span>
+              <span class="slot-text text-sm font-extrabold text-blue-600 mt-0.5">+ Cliquer pour placer</span>
+            </div>
+
+            <div class="text-2xl font-black text-emerald-600 rotate-90 md:rotate-0">➔</div>
+
+            <div onclick="placeM1Token('slot3')" id="m1-slot3" class="drop-slot w-full md:w-64 min-h-[66px] rounded-2xl bg-white p-3 flex flex-col items-center justify-center text-center cursor-pointer">
+              <span class="text-xs font-bold text-slate-400">Résultat obtenu</span>
+              <span class="slot-text text-sm font-extrabold text-blue-600 mt-0.5">+ Cliquer pour placer</span>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-amber-50/90 p-3.5 rounded-2xl border border-amber-200">
+              <div class="text-xs font-black text-amber-800 mb-2">But lucratif (gagner de l'argent) :</div>
+              <div onclick="placeM1Token('slot4')" id="m1-slot4" class="drop-slot w-full min-h-[56px] rounded-xl bg-white p-2.5 flex items-center justify-center text-center cursor-pointer">
+                <span class="slot-text text-sm font-extrabold text-amber-700">+ Cliquer pour placer</span>
+              </div>
+            </div>
+
+            <div class="bg-indigo-50/90 p-3.5 rounded-2xl border border-indigo-200">
+              <div class="text-xs font-black text-indigo-800 mb-2">But non lucratif (aider tous les citoyens) :</div>
+              <div onclick="placeM1Token('slot5')" id="m1-slot5" class="drop-slot w-full min-h-[56px] rounded-xl bg-white p-2.5 flex items-center justify-center text-center cursor-pointer">
+                <span class="slot-text text-sm font-extrabold text-indigo-700">+ Cliquer pour placer</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectM1Token(tokenId) {
+      if (gameState.missionValidated) return;
+      m1State.selectedToken = tokenId;
+      m1Tokens.forEach(t => {
+        const el = document.getElementById(`m1-tok-${t.id}`);
+        if (el) el.classList.remove('token-selected');
+      });
+      const selectedEl = document.getElementById(`m1-tok-${tokenId}`);
+      if (selectedEl) selectedEl.classList.add('token-selected');
+
+      Object.keys(m1State.slots).forEach(s => {
+        const slotEl = document.getElementById(`m1-${s}`);
+        if (!m1State.slots[s]) slotEl.classList.add('active-target');
+      });
+    }
+
+    function placeM1Token(slotId) {
+      if (gameState.missionValidated) return;
+
+      if (m1State.slots[slotId] && !m1State.selectedToken) {
+        const oldTok = m1State.slots[slotId];
+        m1State.slots[slotId] = null;
+        document.getElementById(`m1-tok-${oldTok}`).classList.remove('hidden');
+        const slotEl = document.getElementById(`m1-${slotId}`);
+        slotEl.classList.remove('filled');
+        slotEl.querySelector('.slot-text').textContent = '+ Cliquer pour placer';
+        return;
+      }
+
+      if (!m1State.selectedToken) return;
+
+      if (m1State.slots[slotId]) {
+        const prevTok = m1State.slots[slotId];
+        document.getElementById(`m1-tok-${prevTok}`).classList.remove('hidden');
+      }
+
+      const tokObj = m1Tokens.find(t => t.id === m1State.selectedToken);
+      m1State.slots[slotId] = tokObj.id;
+
+      const tokEl = document.getElementById(`m1-tok-${tokObj.id}`);
+      tokEl.classList.add('hidden');
+      tokEl.classList.remove('token-selected');
+
+      const slotEl = document.getElementById(`m1-${slotId}`);
+      slotEl.classList.add('filled');
+      slotEl.classList.remove('active-target');
+      slotEl.querySelector('.slot-text').innerHTML = `${tokObj.label} <span class="text-xs text-slate-400 ml-1">(✕)</span>`;
+
+      m1State.selectedToken = null;
+      Object.keys(m1State.slots).forEach(s => {
+        document.getElementById(`m1-${s}`).classList.remove('active-target');
+      });
+    }
+
+    function validateMission1() {
+      let correct = 0;
+      m1Tokens.forEach(t => {
+        const placedId = m1State.slots[t.correctSlot];
+        const slotEl = document.getElementById(`m1-${t.correctSlot}`);
+        if (placedId === t.id) {
+          correct++;
+          slotEl.classList.remove('border-blue-500');
+          slotEl.classList.add('border-emerald-500', 'bg-emerald-50');
+        } else {
+          slotEl.classList.remove('border-blue-500');
+          slotEl.classList.add('border-rose-500', 'bg-rose-50');
+          slotEl.querySelector('.slot-text').innerHTML = `<span class="text-rose-600 line-through">${placedId ? m1Tokens.find(x=>x.id===placedId).label : 'Vide'}</span><br><span class="text-emerald-700 text-xs">✓ ${t.label}</span>`;
+        }
+      });
+
+      const scoreOn4 = Math.round((correct / 5) * 4 * 2) / 2;
+      completeMissionValidation(scoreOn4, 4,
+        `Tu as bien placé <strong>${correct} pièces sur 5</strong> ! Pour produire un bien ou un service, on assemble toujours le <strong>Travail</strong> et le <strong>Capital</strong>.`
+      );
+    }
+
+    /* =========================================================================
+       MISSION 2 (8 pts) : TRI RAPIDE — TRAVAIL OU CAPITAL ? (1 pt par carte)
+       ========================================================================= */
+    const m2Items = [
+      { id: 'c1', icon: '👨‍🌾', text: "L'agriculteur belge qui conduit", type: 'travail' },
+      { id: 'c2', icon: '🚜', text: "Le tracteur dans le champ", type: 'capital' },
+      { id: 'c3', icon: '🍟', text: "Les machines à découper les frites", type: 'capital' },
+      { id: 'c4', icon: '👷‍♀️', text: "Les ouvriers qui emballent les frites", type: 'travail' },
+      { id: 'c5', icon: '💻', text: "L'ordinateur posé sur le bureau", type: 'capital' },
+      { id: 'c6', icon: '⌨️', text: "La personne qui tape sur l'ordinateur", type: 'travail' },
+      { id: 'c7', icon: '🩺', text: "Le médecin qui soigne un malade", type: 'travail' },
+      { id: 'c8', icon: '💶', text: "L'argent pour acheter la farine", type: 'capital' }
+    ];
+
+    function renderMission2() {
+      m2State = { answers: {} };
+      document.getElementById('mission-instruction').innerHTML =
+        `Classe ces <strong>8 cartes</strong> : clique sur <strong>Travail</strong> (les personnes et leurs efforts) ou <strong>Capital</strong> (les objets, machines, bâtiments ou argent). <em>(1 point par carte)</em>`;
+
+      document.getElementById('mission-body').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          ${m2Items.map(item => `
+            <div id="m2-card-${item.id}" class="p-4 rounded-2xl bg-slate-50 border-2 border-slate-200 flex flex-col justify-between gap-3 transition">
+              <div class="flex items-center gap-3">
+                <span class="text-3xl bg-white w-12 h-12 rounded-xl flex items-center justify-center shadow-sm border border-slate-100">${item.icon}</span>
+                <span class="font-extrabold text-slate-800 text-sm sm:text-base leading-snug">${item.text}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="m2-btn-${item.id}-travail" onclick="chooseM2('${item.id}', 'travail')"
+                  class="py-2 px-3 rounded-xl border-2 border-slate-300 bg-white hover:bg-blue-50 font-extrabold text-xs sm:text-sm text-slate-700 transition">
+                  👷 Travail
+                </button>
+                <button type="button" id="m2-btn-${item.id}-capital" onclick="chooseM2('${item.id}', 'capital')"
+                  class="py-2 px-3 rounded-xl border-2 border-slate-300 bg-white hover:bg-amber-50 font-extrabold text-xs sm:text-sm text-slate-700 transition">
+                  ⚙️ Capital
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function chooseM2(itemId, choice) {
+      if (gameState.missionValidated) return;
+      m2State.answers[itemId] = choice;
+
+      const btnT = document.getElementById(`m2-btn-${itemId}-travail`);
+      const btnC = document.getElementById(`m2-btn-${itemId}-capital`);
+
+      btnT.className = "py-2 px-3 rounded-xl border-2 font-extrabold text-xs sm:text-sm transition " +
+        (choice === 'travail' ? "border-blue-600 bg-blue-600 text-white shadow" : "border-slate-300 bg-white text-slate-700");
+
+      btnC.className = "py-2 px-3 rounded-xl border-2 font-extrabold text-xs sm:text-sm transition " +
+        (choice === 'capital' ? "border-amber-500 bg-amber-500 text-white shadow" : "border-slate-300 bg-white text-slate-700");
+    }
+
+    function validateMission2() {
+      let correctCount = 0;
+      m2Items.forEach(item => {
+        const userChoice = m2State.answers[item.id];
+        const card = document.getElementById(`m2-card-${item.id}`);
+        if (userChoice === item.type) {
+          correctCount++;
+          card.classList.remove('border-slate-200');
+          card.classList.add('border-emerald-500', 'bg-emerald-50');
+        } else {
+          card.classList.remove('border-slate-200');
+          card.classList.add('border-rose-500', 'bg-rose-50');
+          const badge = document.createElement('div');
+          badge.className = 'text-xs font-black text-emerald-700 mt-1';
+          badge.textContent = `✓ Réponse : ${item.type === 'travail' ? '👷 Travail' : '⚙️ Capital'}`;
+          card.appendChild(badge);
+        }
+      });
+
+      completeMissionValidation(correctCount, 8,
+        `Tu as obtenu <strong>${correctCount} / 8</strong> ! N'oublie pas : l'argent qui sert à acheter la matière première (farine) est aussi du <strong>Capital</strong>.`
+      );
+    }
+
+    /* =========================================================================
+       MISSION 3 (4 pts) : ENQUÊTEURS DE LA PRODUCTION (QCM / ANALYSE)
+       ========================================================================= */
+    const m3Scenarios = [
+      {
+        id: 's1',
+        emoji: '🥖',
+        title: 'Fiche #1 : La boulangerie du quartier',
+        desc: 'Le boulanger pétrit et cuit ses pains dans son four. Les clients paient leur pain à la caisse.',
+        question: 'À qui appartient cette boulangerie et quel est son but ?',
+        options: [
+          { text: "C'est une entreprise privée qui cherche à faire du profit", correct: true },
+          { text: "C'est un service public financé gratuitement par l'État", correct: false },
+          { text: "C'est un service de secours", correct: false }
+        ]
+      },
+      {
+        id: 's2',
+        emoji: '🏥',
+        title: "Fiche #2 : L'hôpital public",
+        desc: 'Des médecins et infirmiers soignent tous les malades et blessés avec des lits et appareils médicaux.',
+        question: "Pourquoi l'État organise-t-il cet hôpital public ?",
+        options: [
+          { text: "Pour faire un maximum de profit", correct: false },
+          { text: "Sans but de profit, pour que chacun puisse être soigné", correct: true },
+          { text: "Pour vendre des médicaments comme un supermarché", correct: false }
+        ]
+      },
+      {
+        id: 's3',
+        emoji: '🚒',
+        title: 'Fiche #3 : La caserne de pompiers',
+        desc: 'Les pompiers interviennent avec leurs camions rouges et leurs lances à eau en cas d’incendie.',
+        question: 'S’agit-il d’un service public ou d’une entreprise privée ?',
+        options: [
+          { text: "Une entreprise privée payante", correct: false },
+          { text: "Un service public de l'État (mission de sécurité)", correct: true },
+          { text: "Un commerce indépendant", correct: false }
+        ]
+      },
+      {
+        id: 's4',
+        emoji: '🚕',
+        title: 'Fiche #4 : La compagnie de taxis',
+        desc: 'Un chauffeur conduit un passager grâce à sa voiture et son GPS. Le passager paie la course.',
+        question: 'Quel est l’objectif de cette compagnie de taxis ?',
+        options: [
+          { text: "Gagner de l'argent et faire du profit (entreprise privée)", correct: true },
+          { text: "Offrir des trajets gratuits financés par l'État", correct: false },
+          { text: "Protéger les citoyens contre les vols", correct: false }
+        ]
+      }
+    ];
+
+    function renderMission3() {
+      m3State = { answers: {} };
+      document.getElementById('mission-instruction').innerHTML =
+        `Analyse chacune des <strong>4 fiches d'observation</strong> comme un détective et coche la bonne réponse.`;
+
+      document.getElementById('mission-body').innerHTML = `
+        <div class="space-y-4">
+          ${m3Scenarios.map(sc => `
+            <div id="m3-box-${sc.id}" class="p-4 sm:p-5 rounded-2xl bg-slate-50 border-2 border-slate-200">
+              <div class="flex items-start gap-3.5 mb-3">
+                <div class="text-4xl bg-white p-2.5 rounded-2xl shadow-sm border border-slate-100">${sc.emoji}</div>
+                <div>
+                  <h3 class="font-black text-base sm:text-lg text-slate-800">${sc.title}</h3>
+                  <p class="text-sm text-slate-600 font-medium mt-0.5">${sc.desc}</p>
+                </div>
+              </div>
+              <p class="font-extrabold text-sm text-slate-800 mb-2.5">❓ ${sc.question}</p>
+              <div class="space-y-2">
+                ${sc.options.map((opt, oIdx) => `
+                  <button type="button" id="m3-${sc.id}-opt-${oIdx}" onclick="chooseM3('${sc.id}', ${oIdx})"
+                    class="w-full text-left px-4 py-2.5 rounded-xl border-2 border-slate-300 bg-white hover:border-blue-400 font-bold text-sm text-slate-700 transition flex items-center gap-2.5">
+                    <span class="w-5 h-5 rounded-full border-2 border-slate-300 flex-shrink-0 inline-block indicator"></span>
+                    <span>${opt.text}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function chooseM3(scId, optIdx) {
+      if (gameState.missionValidated) return;
+      m3State.answers[scId] = optIdx;
+
+      const sc = m3Scenarios.find(s => s.id === scId);
+      sc.options.forEach((_, idx) => {
+        const btn = document.getElementById(`m3-${scId}-opt-${idx}`);
+        const ind = btn.querySelector('.indicator');
+        if (idx === optIdx) {
+          btn.classList.remove('border-slate-300', 'bg-white');
+          btn.classList.add('border-blue-600', 'bg-blue-50', 'text-blue-900');
+          ind.classList.add('bg-blue-600', 'border-blue-600');
+        } else {
+          btn.classList.add('border-slate-300', 'bg-white');
+          btn.classList.remove('border-blue-600', 'bg-blue-50', 'text-blue-900');
+          ind.classList.remove('bg-blue-600', 'border-blue-600');
+        }
+      });
+    }
+
+    function validateMission3() {
+      let score = 0;
+      m3Scenarios.forEach(sc => {
+        const chosen = m3State.answers[sc.id];
+        const box = document.getElementById(`m3-box-${sc.id}`);
+        const correctIdx = sc.options.findIndex(o => o.correct);
+
+        if (chosen === correctIdx) {
+          score++;
+          box.classList.add('border-emerald-500', 'bg-emerald-50/70');
+        } else {
+          box.classList.add('border-rose-500', 'bg-rose-50/70');
+          const correctBtn = document.getElementById(`m3-${sc.id}-opt-${correctIdx}`);
+          correctBtn.classList.remove('border-slate-300', 'bg-white');
+          correctBtn.classList.add('border-emerald-600', 'bg-emerald-100', 'text-emerald-900');
+        }
+      });
+
+      completeMissionValidation(score, 4,
+        `Les <strong>entreprises privées</strong> (boulangerie, taxi) vendent leurs services pour faire du <strong>profit</strong>, tandis que les <strong>services publics</strong> (hôpital public, pompiers) sont organisés par l'État pour tous.`
+      );
+    }
+
+    /* =========================================================================
+       MISSION 4 (4 pts) : CHASSE AUX SERVICES PUBLICS BELGES (Cases à cocher)
+       ========================================================================= */
+    const m4Situations = [
+      { id: 'p1', icon: '🚌', text: "Prendre le bus ou le tram de la STIB, du TEC ou de De Lijn", isPublic: true },
+      { id: 'p2', icon: '🎮', text: "Aller acheter un jeu vidéo dans un magasin", isPublic: false },
+      { id: 'p3', icon: '🏥', text: "Se faire soigner dans un hôpital public", isPublic: true },
+      { id: 'p4', icon: '🍟', text: "Acheter un paquet de frites à la friterie du coin", isPublic: false },
+      { id: 'p5', icon: '🏫', text: "Apprendre à lire et à écrire à l'école communale", isPublic: true },
+      { id: 'p6', icon: '🍕', text: "Commander une pizza dans une pizzeria", isPublic: false },
+      { id: 'p7', icon: '🚆', text: "Prendre le train de la SNCB", isPublic: true },
+      { id: 'p8', icon: '🧸', text: "Acheter un cadeau au magasin de jouets « Broze »", isPublic: false }
+    ];
+
+    function renderMission4() {
+      m4State = { checked: new Set() };
+      document.getElementById('mission-instruction').innerHTML =
+        `Parmi ces 8 propositions, <strong>coche uniquement les 4 services publics</strong> fournis par l'État !`;
+
+      document.getElementById('mission-body').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${m4Situations.map(item => `
+            <div id="m4-item-${item.id}" onclick="toggleM4('${item.id}')"
+              class="p-4 rounded-2xl border-2 border-slate-300 bg-white hover:border-blue-400 cursor-pointer transition flex items-center gap-3.5 select-none">
+              <div id="m4-check-${item.id}" class="w-7 h-7 rounded-lg border-2 border-slate-300 flex items-center justify-center font-black text-white text-base flex-shrink-0 transition"></div>
+              <span class="text-2xl">${item.icon}</span>
+              <span class="font-bold text-sm sm:text-base text-slate-800">${item.text}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function toggleM4(id) {
+      if (gameState.missionValidated) return;
+      const card = document.getElementById(`m4-item-${id}`);
+      const box = document.getElementById(`m4-check-${id}`);
+
+      if (m4State.checked.has(id)) {
+        m4State.checked.delete(id);
+        card.classList.remove('border-blue-600', 'bg-blue-50');
+        card.classList.add('border-slate-300', 'bg-white');
+        box.classList.remove('bg-blue-600', 'border-blue-600');
+        box.textContent = '';
+      } else {
+        m4State.checked.add(id);
+        card.classList.remove('border-slate-300', 'bg-white');
+        card.classList.add('border-blue-600', 'bg-blue-50');
+        box.classList.add('bg-blue-600', 'border-blue-600');
+        box.textContent = '✓';
+      }
+    }
+
+    function validateMission4() {
+      let score = 0;
+      m4Situations.forEach(item => {
+        const isChecked = m4State.checked.has(item.id);
+        const card = document.getElementById(`m4-item-${item.id}`);
+
+        if (item.isPublic && isChecked) {
+          score += 1;
+          card.classList.remove('border-blue-600', 'bg-blue-50');
+          card.classList.add('border-emerald-500', 'bg-emerald-50');
+        } else if (item.isPublic && !isChecked) {
+          card.classList.add('border-amber-500', 'bg-amber-50');
+          card.innerHTML += `<span class="ml-auto text-xs font-black text-amber-700 bg-amber-200 px-2 py-1 rounded">Oublié !</span>`;
+        } else if (!item.isPublic && isChecked) {
+          score = Math.max(0, score - 0.5);
+          card.classList.remove('border-blue-600', 'bg-blue-50');
+          card.classList.add('border-rose-500', 'bg-rose-50');
+          card.innerHTML += `<span class="ml-auto text-xs font-black text-rose-700 bg-rose-200 px-2 py-1 rounded">Privé !</span>`;
+        }
+      });
+
+      const finalScore = Math.max(0, Math.min(4, Math.round(score * 2) / 2));
+      completeMissionValidation(finalScore, 4,
+        `Les transports en commun (<strong>STIB, TEC, De Lijn, SNCB</strong>), l'<strong>hôpital public</strong> et l'<strong>école communale</strong> sont des services publics de l'État. Les autres sont des commerces privés.`
+      );
+    }
+
+    /* =========================================================================
+       MISSION 5 (3 pts) : QUI PEUT M'AIDER ? (Menus déroulants d'association)
+       ========================================================================= */
+    const m5Cases = [
+      {
+        id: 'q1',
+        emoji: '🚲',
+        situation: "Tes parents ont besoin d'aide car quelqu'un a volé leur vélo.",
+        correctService: 'police',
+        correctMission: 'protection'
+      },
+      {
+        id: 'q2',
+        emoji: '🔥',
+        situation: "Il y a un début d'incendie chez ton voisin.",
+        correctService: 'pompiers',
+        correctMission: 'securite'
+      },
+      {
+        id: 'q3',
+        emoji: '📖',
+        situation: "Tu veux emprunter un livre gratuitement pour le lire à la maison.",
+        correctService: 'bibliotheque',
+        correctMission: 'culture'
+      }
+    ];
+
+    function renderMission5() {
+      m5State = { answers: {} };
+      document.getElementById('mission-instruction').innerHTML =
+        `Pour chacune des <strong>3 situations</strong>, choisis dans les menus déroulants le <strong>bon service public</strong> ainsi que sa <strong>mission</strong>.`;
+
+      document.getElementById('mission-body').innerHTML = `
+        <div class="space-y-4">
+          ${m5Cases.map((c, idx) => `
+            <div id="m5-row-${c.id}" class="p-4 sm:p-5 rounded-2xl bg-slate-50 border-2 border-slate-200 space-y-3">
+              <div class="flex items-center gap-3">
+                <span class="text-3xl bg-white w-12 h-12 rounded-xl flex items-center justify-center shadow-sm border border-slate-100">${c.emoji}</span>
+                <p class="font-extrabold text-slate-800 text-sm sm:text-base">${idx + 1}. ${c.situation}</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label class="block text-xs font-black text-slate-500 uppercase mb-1">Service public qui t'aide :</label>
+                  <select id="m5-srv-${c.id}" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 bg-white font-bold text-sm text-slate-800 focus:border-blue-500 focus:outline-none">
+                    <option value="">-- Choisir un service --</option>
+                    <option value="police">👮 La police</option>
+                    <option value="pompiers">🚒 Les pompiers</option>
+                    <option value="bibliotheque">📚 La bibliothèque communale</option>
+                    <option value="poste">📮 La poste</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-black text-slate-500 uppercase mb-1">Pourquoi l'État s'en occupe :</label>
+                  <select id="m5-mis-${c.id}" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 bg-white font-bold text-sm text-slate-800 focus:border-blue-500 focus:outline-none">
+                    <option value="">-- Choisir une mission --</option>
+                    <option value="protection">Mission de protection (faire respecter la loi)</option>
+                    <option value="securite">Mission de sécurité et secours d'urgence</option>
+                    <option value="culture">Objectif d'éducation et de culture pour tous</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function validateMission5() {
+      let score = 0;
+      m5Cases.forEach(c => {
+        const srv = document.getElementById(`m5-srv-${c.id}`).value;
+        const mis = document.getElementById(`m5-mis-${c.id}`).value;
+        const row = document.getElementById(`m5-row-${c.id}`);
+
+        document.getElementById(`m5-srv-${c.id}`).disabled = true;
+        document.getElementById(`m5-mis-${c.id}`).disabled = true;
+
+        const srvOk = srv === c.correctService;
+        const misOk = mis === c.correctMission;
+
+        if (srvOk && misOk) {
+          score += 1;
+          row.classList.add('border-emerald-500', 'bg-emerald-50');
+        } else if (srvOk || misOk) {
+          score += 0.5;
+          row.classList.add('border-amber-500', 'bg-amber-50');
+        } else {
+          row.classList.add('border-rose-500', 'bg-rose-50');
+        }
+      });
+
+      completeMissionValidation(score, 3,
+        `1. Vélo volé ➔ <strong>La police</strong> (protection).<br>2. Incendie ➔ <strong>Les pompiers</strong> (sécurité/secours).<br>3. Emprunter un livre ➔ <strong>La bibliothèque communale</strong> (culture/éducation).`
+      );
+    }
+
+    /* =========================================================================
+       MISSION 6 (2 pts) : SYNTHÈSE À TROUS (Banque de 4 mots cliquables)
+       ========================================================================= */
+    const m6Words = [
+      { id: 'w_etat', label: 'État' },
+      { id: 'w_profit', label: 'profit' },
+      { id: 'w_travail', label: 'travail' },
+      { id: 'w_capital', label: 'capital' }
+    ];
+
+    const m6Expected = {
+      b1: 'w_travail',
+      b2: 'w_capital',
+      b3: 'w_etat',
+      b4: 'w_profit'
+    };
+
+    function renderMission6() {
+      m6State = { selectedWord: null, blanks: { b1: null, b2: null, b3: null, b4: null } };
+      document.getElementById('mission-instruction').innerHTML =
+        `Clique sur un mot de la banque ci-dessous, puis clique sur le trou correspondant pour compléter la synthèse de la leçon. <em>(0,5 pt par mot)</em>`;
+
+      const shuffled = [...m6Words].sort(() => Math.random() - 0.5);
+
+      document.getElementById('mission-body').innerHTML = `
+        <!-- Banque de mots -->
+        <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200">
+          <div class="text-xs font-black text-amber-800 uppercase mb-2">Banque de mots :</div>
+          <div class="flex flex-wrap gap-2.5">
+            ${shuffled.map(w => `
+              <button type="button" id="m6-word-${w.id}" onclick="selectM6Word('${w.id}')"
+                class="px-4 py-2 rounded-xl bg-white border-2 border-amber-400 hover:bg-amber-100 font-black text-slate-800 text-sm sm:text-base shadow-sm transition">
+                ${w.label}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- 4 phrases récapitulatives -->
+        <div class="bg-white p-5 sm:p-7 rounded-3xl border-2 border-slate-200 text-base sm:text-lg leading-loose font-bold text-slate-700 shadow-inner space-y-3">
+          <p>
+            1. Les personnes qui utilisent leurs forces ou leurs connaissances pour produire apportent le
+            <button type="button" id="m6-blank-b1" onclick="fillM6Blank('b1')" class="inline-block min-w-[105px] px-3 py-0.5 mx-1 rounded-lg border-2 border-dashed border-blue-400 bg-blue-50 text-blue-700 font-black text-center align-baseline">...</button>.
+          </p>
+          <p>
+            2. Les machines, les outils, les bâtiments et l'argent qui servent à produire forment le
+            <button type="button" id="m6-blank-b2" onclick="fillM6Blank('b2')" class="inline-block min-w-[105px] px-3 py-0.5 mx-1 rounded-lg border-2 border-dashed border-blue-400 bg-blue-50 text-blue-700 font-black text-center align-baseline">...</button>.
+          </p>
+          <p>
+            3. L'<button type="button" id="m6-blank-b3" onclick="fillM6Blank('b3')" class="inline-block min-w-[95px] px-3 py-0.5 mx-1 rounded-lg border-2 border-dashed border-blue-400 bg-blue-50 text-blue-700 font-black text-center align-baseline">...</button>
+            organise les services publics pour le bien de tous les citoyens.
+          </p>
+          <p>
+            4. Contrairement aux entreprises privées, les services publics ne sont pas là pour gagner beaucoup d'argent ni faire du
+            <button type="button" id="m6-blank-b4" onclick="fillM6Blank('b4')" class="inline-block min-w-[105px] px-3 py-0.5 mx-1 rounded-lg border-2 border-dashed border-blue-400 bg-blue-50 text-blue-700 font-black text-center align-baseline">...</button>.
+          </p>
+        </div>
+      `;
+    }
+
+    function selectM6Word(wordId) {
+      if (gameState.missionValidated) return;
+      m6State.selectedWord = wordId;
+      m6Words.forEach(w => {
+        document.getElementById(`m6-word-${w.id}`).classList.remove('token-selected');
+      });
+      document.getElementById(`m6-word-${wordId}`).classList.add('token-selected');
+    }
+
+    function fillM6Blank(blankId) {
+      if (gameState.missionValidated) return;
+      const blankBtn = document.getElementById(`m6-blank-${blankId}`);
+
+      if (m6State.blanks[blankId] && !m6State.selectedWord) {
+        const oldWordId = m6State.blanks[blankId];
+        m6State.blanks[blankId] = null;
+        document.getElementById(`m6-word-${oldWordId}`).classList.remove('hidden');
+        blankBtn.textContent = '...';
+        blankBtn.classList.remove('border-solid', 'bg-blue-600', 'text-white');
+        blankBtn.classList.add('border-dashed', 'bg-blue-50', 'text-blue-700');
+        return;
+      }
+
+      if (!m6State.selectedWord) return;
+
+      if (m6State.blanks[blankId]) {
+        document.getElementById(`m6-word-${m6State.blanks[blankId]}`).classList.remove('hidden');
+      }
+
+      const wordObj = m6Words.find(w => w.id === m6State.selectedWord);
+      m6State.blanks[blankId] = wordObj.id;
+
+      const wordBtn = document.getElementById(`m6-word-${wordObj.id}`);
+      wordBtn.classList.add('hidden');
+      wordBtn.classList.remove('token-selected');
+
+      blankBtn.textContent = wordObj.label;
+      blankBtn.classList.remove('border-dashed', 'bg-blue-50', 'text-blue-700');
+      blankBtn.classList.add('border-solid', 'bg-blue-600', 'text-white');
+
+      m6State.selectedWord = null;
+    }
+
+    function validateMission6() {
+      let correctCount = 0;
+      Object.keys(m6Expected).forEach(bId => {
+        const expectedWordId = m6Expected[bId];
+        const chosenWordId = m6State.blanks[bId];
+        const btn = document.getElementById(`m6-blank-${bId}`);
+        const expectedLabel = m6Words.find(w => w.id === expectedWordId).label;
+
+        if (chosenWordId === expectedWordId) {
+          correctCount++;
+          btn.className = "inline-block px-3 py-0.5 mx-1 rounded-lg border-2 border-emerald-600 bg-emerald-600 text-white font-black";
+        } else {
+          btn.className = "inline-block px-3 py-0.5 mx-1 rounded-lg border-2 border-rose-600 bg-rose-100 text-rose-800 font-black";
+          btn.innerHTML = `<span class="line-through mr-1">${btn.textContent}</span> <span class="text-emerald-700">✓ ${expectedLabel}</span>`;
+        }
+      });
+
+      const scoreOn2 = correctCount * 0.5;
+      completeMissionValidation(scoreOn2, 2,
+        `Tu as trouvé <strong>${correctCount} mots sur 4</strong> ! Clique sur le bouton bleu ci-dessous pour découvrir ton certificat final.`
+      );
+    }
+
+    /* =========================================================================
+       4. VALIDATION COMMUNE & FIN DE PARTIE
+       ========================================================================= */
+    function validateCurrentMission() {
+      if (gameState.missionValidated) return;
+      const idx = gameState.currentMissionIndex;
+      if (idx === 0) validateMission1();
+      else if (idx === 1) validateMission2();
+      else if (idx === 2) validateMission3();
+      else if (idx === 3) validateMission4();
+      else if (idx === 4) validateMission5();
+      else if (idx === 5) validateMission6();
+    }
+
+    function completeMissionValidation(pointsEarned, maxPoints, explanationHtml) {
+      gameState.missionValidated = true;
+      gameState.scores[gameState.currentMissionIndex] = pointsEarned;
+      updateProgressUI();
+
+      const fb = document.getElementById('mission-feedback');
+      fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-400', 'bg-amber-50', 'border-amber-400');
+
+      const isGreat = pointsEarned >= maxPoints * 0.75;
+      fb.classList.add(isGreat ? 'bg-emerald-50' : 'bg-amber-50', isGreat ? 'border-emerald-400' : 'border-amber-400', isGreat ? 'text-emerald-950' : 'text-amber-950');
+
+      fb.innerHTML = `
+        <div class="flex items-start gap-3">
+          <div class="text-3xl">${isGreat ? '🌟' : '💡'}</div>
+          <div>
+            <div class="font-black text-base sm:text-lg mb-1">
+              ${isGreat ? 'Bravo, mission réussie !' : 'Regarde bien la correction :'}
+              <span class="ml-2 px-2.5 py-0.5 rounded-lg bg-white border border-slate-200 text-blue-700 text-sm">
+                +${pointsEarned} / ${maxPoints} pts
+              </span>
+            </div>
+            <p class="text-sm font-semibold leading-relaxed">${explanationHtml}</p>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-validate-mission').classList.add('hidden');
+      document.getElementById('btn-reset-mission').classList.add('hidden');
+      document.getElementById('btn-next-mission').classList.remove('hidden');
+    }
+
+    function finishGame() {
+      const totalScore = gameState.scores.reduce((a, b) => a + b, 0);
+      const percent = Math.round((totalScore / 25) * 100);
+      const elapsedSeconds = Math.max(10, Math.round((Date.now() - gameState.startTime) / 1000));
+      const minutes = Math.floor(elapsedSeconds / 60);
+      const seconds = elapsedSeconds % 60;
+      const timeFormatted = `${minutes} min ${seconds < 10 ? '0' : ''}${seconds} s`;
+
+      saveStudentResult({
+        id: Date.now(),
+        name: gameState.studentName,
+        studentClass: gameState.studentClass,
+        date: new Date().toLocaleString('fr-BE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        scores: [...gameState.scores],
+        total: totalScore,
+        percent: percent,
+        duration: timeFormatted
+      });
+
+      document.getElementById('screen-mission').classList.add('hidden');
+      document.getElementById('progress-container').classList.add('hidden');
+      document.getElementById('screen-results').classList.remove('hidden');
+
+      document.getElementById('result-student-name').textContent = gameState.studentName;
+      document.getElementById('result-student-class').textContent = gameState.studentClass;
+      document.getElementById('result-time').textContent = timeFormatted;
+      document.getElementById('result-score').textContent = totalScore;
+      document.getElementById('result-percent').textContent = `${percent} %`;
+
+      let badgeIcon = '🥉';
+      let badgeTitle = 'Apprenti Économiste';
+      let badgeDesc = 'Tu as découvert les bases de la formation économique ! N’hésite pas à relire la carte mentale et à rejouer.';
+
+      if (percent >= 84) {
+        badgeIcon = '🏆';
+        badgeTitle = "Grand Expert de l'Économie";
+        badgeDesc = "Félicitations ! Tu maîtrises parfaitement le travail, le capital, le profit et les services publics de l'État.";
+      } else if (percent >= 64) {
+        badgeIcon = '🥈';
+        badgeTitle = 'Éco-Détective Confirmé';
+        badgeDesc = 'Très bon résultat ! Tu as bien compris la différence entre entreprise privée et service public.';
+      }
+
+      document.getElementById('result-badge-icon').textContent = badgeIcon;
+      document.getElementById('result-badge-title').textContent = badgeTitle;
+      document.getElementById('result-badge-desc').textContent = badgeDesc;
+
+      const breakdownEl = document.getElementById('result-breakdown');
+      breakdownEl.innerHTML = gameState.missionNames.map((mName, idx) => {
+        const sc = gameState.scores[idx];
+        const mx = gameState.missionMax[idx];
+        const ok = sc >= mx * 0.75;
+        return `
+          <div class="p-3.5 rounded-2xl border-2 ${ok ? 'border-emerald-200 bg-emerald-50/60' : 'border-amber-200 bg-amber-50/60'} flex items-center justify-between">
+            <span class="font-extrabold text-xs sm:text-sm text-slate-700">${mName}</span>
+            <span class="font-black text-sm px-2.5 py-1 rounded-xl bg-white border border-slate-200 ${ok ? 'text-emerald-700' : 'text-amber-700'}">
+              ${sc} / ${mx}
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function restartForNewStudent() {
+      document.getElementById('student-name').value = '';
+      document.getElementById('header-player-info').classList.add('hidden');
+      document.getElementById('progress-container').classList.add('hidden');
+      document.getElementById('screen-results').classList.add('hidden');
+      document.getElementById('screen-mission').classList.add('hidden');
+      document.getElementById('screen-welcome').classList.remove('hidden');
+    }
+
+    /* =========================================================================
+       5. ESPACE ENSEIGNANT (localStorage + Export CSV)
+       ========================================================================= */
+    function getStoredResults() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveStudentResult(record) {
+      try {
+        const list = getStoredResults();
+        list.unshift(record);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        console.error('Erreur de sauvegarde locale', e);
+      }
+    }
+
+    function openTeacherModal() {
+      document.getElementById('teacher-modal').classList.remove('hidden');
+      document.getElementById('teacher-pin-screen').classList.remove('hidden');
+      document.getElementById('teacher-dashboard-screen').classList.add('hidden');
+      document.getElementById('teacher-pin-error').classList.add('hidden');
+      document.getElementById('teacher-pin-input').value = '';
+      setTimeout(() => document.getElementById('teacher-pin-input').focus(), 100);
+    }
+
+    function closeTeacherModal() {
+      document.getElementById('teacher-modal').classList.add('hidden');
+    }
+
+    function verifyTeacherPin() {
+      const val = document.getElementById('teacher-pin-input').value.trim();
+      if (val === TEACHER_PIN) {
+        document.getElementById('teacher-pin-screen').classList.add('hidden');
+        document.getElementById('teacher-dashboard-screen').classList.remove('hidden');
+        document.getElementById('teacher-dashboard-screen').classList.add('flex');
+        renderTeacherDashboard();
+      } else {
+        document.getElementById('teacher-pin-error').classList.remove('hidden');
+      }
+    }
+
+    function renderTeacherDashboard() {
+      const results = getStoredResults();
+      const tbody = document.getElementById('teacher-results-tbody');
+      const emptyState = document.getElementById('teacher-empty-state');
+
+      document.getElementById('stat-total-students').textContent = results.length;
+
+      if (results.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        document.getElementById('stat-avg-score').textContent = '- / 25';
+        document.getElementById('stat-avg-percent').textContent = '- %';
+        document.getElementById('stat-best-score').textContent = '- / 25';
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      const sumScore = results.reduce((acc, r) => acc + r.total, 0);
+      const avgScore = (sumScore / results.length).toFixed(1);
+      const avgPercent = Math.round((sumScore / (results.length * 25)) * 100);
+      const bestScore = Math.max(...results.map(r => r.total));
+
+      document.getElementById('stat-avg-score').textContent = `${avgScore} / 25`;
+      document.getElementById('stat-avg-percent').textContent = `${avgPercent} %`;
+      document.getElementById('stat-best-score').textContent = `${bestScore} / 25`;
+
+      tbody.innerHTML = results.map(r => {
+        const badgeColor = r.percent >= 80 ? 'bg-emerald-100 text-emerald-800' : (r.percent >= 50 ? 'bg-blue-100 text-blue-800' : 'bg-rose-100 text-rose-800');
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-3 font-extrabold text-slate-800">${escapeHtml(r.name)}</td>
+            <td class="py-3 px-2 text-xs text-slate-500">${escapeHtml(r.studentClass)}</td>
+            <td class="py-3 px-2 text-xs text-slate-500">${escapeHtml(r.date)}<br><span class="text-[11px] text-slate-400">(${escapeHtml(r.duration)})</span></td>
+            <td class="py-3 px-2 text-center">${r.scores[0]}</td>
+            <td class="py-3 px-2 text-center">${r.scores[1]}</td>
+            <td class="py-3 px-2 text-center">${r.scores[2]}</td>
+            <td class="py-3 px-2 text-center">${r.scores[3]}</td>
+            <td class="py-3 px-2 text-center">${r.scores[4]}</td>
+            <td class="py-3 px-2 text-center">${r.scores[5]}</td>
+            <td class="py-3 px-3 text-right">
+              <span class="px-2.5 py-1 rounded-lg font-black text-xs ${badgeColor}">
+                ${r.total}/25 (${r.percent}%)
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportResultsCSV() {
+      const results = getStoredResults();
+      if (results.length === 0) return;
+
+      const headers = ['Nom Élève', 'Classe', 'Date', 'Temps', 'M1 Schéma (/4)', 'M2 Tri (/8)', 'M3 Enquête (/4)', 'M4 Services Publics (/4)', 'M5 Qui aide (/3)', 'M6 Synthèse (/2)', 'Total (/25)', 'Pourcentage (%)'];
+      const rows = results.map(r => [
+        `"${r.name.replace(/"/g, '""')}"`,
+        `"${r.studentClass}"`,
+        `"${r.date}"`,
+        `"${r.duration}"`,
+        ...r.scores,
+        r.total,
+        r.percent
+      ]);
+
+      const csvContent = '\uFEFF' + [headers.join(';'), ...rows.map(e => e.join(';'))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `resultats-formation-economique-P5-${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function askClearResults() {
+      document.getElementById('clear-confirm-box').classList.remove('hidden');
+    }
+
+    function cancelClearResults() {
+      document.getElementById('clear-confirm-box').classList.add('hidden');
+    }
+
+    function confirmClearResults() {
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById('clear-confirm-box').classList.add('hidden');
+      renderTeacherDashboard();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+  </script>
+</body>
+</html>
